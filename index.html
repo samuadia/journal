@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SAMU JOURNAL</title>
+<title>SAMU</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0f14">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="SAMU JOURNAL">
+<meta name="apple-mobile-web-app-title" content="SAMU">
 <style>
 :root{--bg:#f4f6f8;--card:#fff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--up:#059669;--dn:#dc2626;--acc:#4f46e5;--inp:#f9fafb;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -47,9 +47,11 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .empty{color:var(--mute);text-align:center;padding:24px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal div{border-radius:8px;min-height:46px;padding:3px 5px;font-size:11px;background:var(--inp);border:1px solid var(--line)}.cal .wd{min-height:0;background:none;border:0;color:var(--mute);text-align:center;padding:0}.cal .blank{background:none;border:0}.cal b{display:block;font-size:11px;margin-top:2px}.cal small{color:var(--mute)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.grid2 .card{margin:0}.mini table{min-width:0}.shot{display:block;margin-top:6px;max-width:150px;max-height:90px;border-radius:8px;border:1px solid var(--line)}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;padding:0}.sw.on{border-color:var(--ink)}.seg button.on.t{background:var(--acc);color:#fff}
 </style></head><body><div class="wrap">
-<header><div><h1>SAMU <span>JOURNAL</span></h1><div class="sub" id="where">Loading…</div></div>
-<div class="row"><button class="ghost sm" id="imp">Import Excel/CSV</button><button class="ghost sm" id="expx">Export Excel</button><button class="ghost sm" id="exp">Export CSV</button><input type="file" id="impf" accept=".xlsx,.csv,text/csv" hidden></div></header>
+<header><div><h1><span>SAMU</span></h1><div class="sub" id="where">Loading…</div></div>
+<div class="row"><button class="ghost sm" id="imp">Import Excel/CSV</button><button class="ghost sm" id="expx">Export Excel</button><button class="ghost sm" id="exp">Export CSV</button><button class="ghost sm" id="sty">Style</button><input type="file" id="impf" accept=".xlsx,.csv,text/csv" hidden></div></header>
+<div class="card" id="stp" hidden><div class="sub" style="margin-bottom:8px">THEME</div><div class="seg" style="max-width:300px;margin-bottom:12px"><button type="button" class="t" data-th="auto">Auto</button><button type="button" class="t" data-th="light">Light</button><button type="button" class="t" data-th="dark">Dark</button></div><div class="sub" style="margin-bottom:8px">ACCENT COLOR</div><div class="row" id="sws"></div></div>
 
 <div class="stats" id="stats"></div>
 <div class="card"><div class="sub" style="margin-bottom:6px">EQUITY CURVE (cumulative net P&amp;L)</div><div id="chart"></div></div>
@@ -290,6 +292,25 @@ $("impf").onchange=async e=>{
   }catch(err){alert("Couldn’t read that file. Use an .xlsx or .csv file with a heading row.")}
 };
 
+// ---- Style: theme + accent ----
+const ACC={Indigo:"#4f46e5",Green:"#059669",Blue:"#2563eb",Purple:"#7c3aed",Gold:"#b8860b",Orange:"#ea580c"};
+let ST={theme:"auto",acc:"Indigo"};
+try{ST={...ST,...JSON.parse(localStorage.getItem("samu-style")||"{}")}}catch(e){}
+function applyStyle(){
+  const r=document.documentElement;
+  if(ST.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",ST.theme);
+  r.style.setProperty("--acc",ACC[ST.acc]||ACC.Indigo);
+  const dark=ST.theme==="dark"||(ST.theme==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+  document.querySelector('meta[name="theme-color"]').content=dark?"#0b0f14":"#f4f6f8";
+  document.querySelectorAll("[data-th]").forEach(b=>b.classList.toggle("on",b.dataset.th===ST.theme));
+  document.querySelectorAll(".sw").forEach(b=>b.classList.toggle("on",b.dataset.ac===ST.acc));
+  try{localStorage.setItem("samu-style",JSON.stringify(ST))}catch(e){}
+}
+$("sws").innerHTML=Object.entries(ACC).map(([n,c])=>`<button type="button" class="sw" data-ac="${n}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join("");
+$("sty").onclick=()=>{$("stp").hidden=!$("stp").hidden};
+$("stp").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.th)ST.theme=b.dataset.th;if(b.dataset.ac)ST.acc=b.dataset.ac;applyStyle()};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyStyle);
+applyStyle();
 // Boot: render at once, then upgrade to private synced storage if available.
 try{T=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){T=[]}
 render();$("where").textContent="Saved on this device";
