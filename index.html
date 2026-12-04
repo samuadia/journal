@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SAMU JOURNAL</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0f14">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SAMU JOURNAL">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--up:#059669;--dn:#dc2626;--acc:#4f46e5;--inp:#f9fafb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0f14;--card:#121923;--ink:#e6edf3;--mute:#8b98a9;--line:#223042;--up:#2ee59d;--dn:#ff5c73;--acc:#7c8cff;--inp:#0d141c}}
+:root[data-theme="dark"]{--bg:#0b0f14;--card:#121923;--ink:#e6edf3;--mute:#8b98a9;--line:#223042;--up:#2ee59d;--dn:#ff5c73;--acc:#7c8cff;--inp:#0d141c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+h1{font-size:22px;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--acc)}
+.sub{color:var(--mute);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:20px}
+.stat small{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.up{color:var(--up)}.dn{color:var(--dn)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+input,select,textarea{background:var(--inp);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:14px;width:100%;text-transform:none;letter-spacing:0}
+textarea{resize:vertical;min-height:60px}
+.full{grid-column:1/-1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
+button.sm{padding:4px 8px;font-size:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;background:var(--inp);color:var(--mute);border-radius:0}
+.seg button.on.l{background:var(--up);color:#06281c}.seg button.on.s{background:var(--dn);color:#fff}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
+th{text-align:left;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{display:inline-block;background:var(--inp);border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:11px;color:var(--mute)}
+.note{color:var(--mute);font-size:12px;margin-top:3px;max-width:320px}
+.empty{color:var(--mute);text-align:center;padding:24px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal div{border-radius:8px;min-height:46px;padding:3px 5px;font-size:11px;background:var(--inp);border:1px solid var(--line)}.cal .wd{min-height:0;background:none;border:0;color:var(--mute);text-align:center;padding:0}.cal .blank{background:none;border:0}.cal b{display:block;font-size:11px;margin-top:2px}.cal small{color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.grid2 .card{margin:0}.mini table{min-width:0}.shot{display:block;margin-top:6px;max-width:150px;max-height:90px;border-radius:8px;border:1px solid var(--line)}
+</style></head><body><div class="wrap">
+<header><div><h1>SAMU <span>JOURNAL</span></h1><div class="sub" id="where">Loading…</div></div>
+<div class="row"><button class="ghost sm" id="imp">Import Excel/CSV</button><button class="ghost sm" id="expx">Export Excel</button><button class="ghost sm" id="exp">Export CSV</button><input type="file" id="impf" accept=".xlsx,.csv,text/csv" hidden></div></header>
+
+<div class="stats" id="stats"></div>
+<div class="card"><div class="sub" style="margin-bottom:6px">EQUITY CURVE (cumulative net P&amp;L)</div><div id="chart"></div></div>
+
+<div class="card"><div class="row" style="margin-bottom:8px"><div class="sub" style="flex:1">DAILY P&amp;L CALENDAR</div><button class="ghost sm" data-m="-1">‹</button><span class="sub" id="ctitle"></span><button class="ghost sm" data-m="1">›</button></div><div class="cal" id="cal"></div></div>
+<div class="grid2 mini" id="grps" style="margin-bottom:14px"></div>
+<div class="card"><div class="sub" id="ftitle" style="margin-bottom:8px">LOG A TRADE</div>
+<form id="f">
+<label>Date<input type="date" id="date" required></label>
+<label>Symbol<input id="sym" placeholder="EURUSD, AAPL…" required></label>
+<label>Side<div class="seg"><button type="button" class="on l" id="bl">Long</button><button type="button" class="s" id="bs">Short</button></div></label>
+<label>Entry<input type="number" step="any" id="en" required></label>
+<label>Exit<input type="number" step="any" id="ex" required></label>
+<label>Size / units<input type="number" step="any" id="sz" value="1" required></label>
+<label>Stop loss (for R)<input type="number" step="any" id="sl"></label>
+<label>Fees<input type="number" step="any" id="fe" value="0"></label>
+<label>Setup<input id="su" placeholder="Breakout, pullback…"></label>
+<label>Mood<select id="mo"><option>Calm</option><option>Confident</option><option>FOMO</option><option>Revenge</option><option>Fearful</option><option>Bored</option></select></label>
+<label>Followed my plan?<select id="pl"><option>Yes</option><option>Partly</option><option>No</option></select></label>
+<label class="full">Notes &amp; lessons<textarea id="no" placeholder="Why did you take it? What would you do differently?"></textarea></label>
+<label class="full">Screenshot (optional)<input type="file" id="shot" accept="image/*"></label>
+<div class="full row"><button type="submit" id="sub">Save trade</button><button type="button" class="ghost" id="cx" hidden>Cancel edit</button></div>
+</form></div>
+
+<div class="card"><div class="row" style="margin-bottom:8px"><div class="sub" style="flex:1">TRADES</div>
+<select id="fs" style="width:auto"><option value="">All setups</option></select>
+<select id="fr" style="width:auto"><option value="">All results</option><option value="w">Winners</option><option value="l">Losers</option></select></div>
+<div class="tw" id="list"></div></div>
+</div>
+<script>
+let T=[],side=1,editId=null,ref=null;
+const $=id=>document.getElementById(id);
+const KEY="trade-journal-v1";
+const fmt=(n,d=2)=>(n<0?"-":"")+Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const calc=t=>{const g=(t.ex-t.en)*t.sz*t.side,net=g-(t.fe||0);const risk=t.sl?Math.abs(t.en-t.sl)*t.sz:0;return{net,r:risk?g/risk:null}};
+$("date").value=new Date().toISOString().slice(0,10);
+
+function save(){
+  try{ if(ref) ref.set({trades:T}).catch(()=>{}); else localStorage.setItem(KEY,JSON.stringify(T)); }catch(e){}
+}
+function setSide(s){side=s;$("bl").classList.toggle("on",s===1);$("bs").classList.toggle("on",s===-1)}
+$("bl").onclick=()=>setSide(1);$("bs").onclick=()=>setSide(-1);
+
+$("f").onsubmit=async e=>{
+  e.preventDefault();
+  const t={id:editId||Date.now().toString(36),date:$("date").value,sym:$("sym").value.trim().toUpperCase(),side,
+    en:+$("en").value,ex:+$("ex").value,sz:+$("sz").value,sl:$("sl").value===""?null:+$("sl").value,fe:+$("fe").value||0,
+    su:$("su").value.trim(),mo:$("mo").value,pl:$("pl").value,no:$("no").value.trim(),img:editId?((T.find(x=>x.id===editId)||{}).img||null):null};
+  const file=$("shot").files[0];
+  if(file){try{await imgPut(t.id,file);t.img=t.id}catch(err){alert("Couldn’t save the screenshot.")}}
+  T=editId?T.map(x=>x.id===editId?t:x):[...T,t];
+  save();resetForm();render();
+};
+function resetForm(){editId=null;$("f").reset();$("date").value=new Date().toISOString().slice(0,10);$("sz").value=1;$("fe").value=0;setSide(1);
+  $("sub").textContent="Save trade";$("cx").hidden=true;$("ftitle").textContent="LOG A TRADE"}
+$("cx").onclick=resetForm;
+
+function edit(id){
+  const t=T.find(x=>x.id===id);if(!t)return;editId=id;
+  $("date").value=t.date;$("sym").value=t.sym;setSide(t.side);$("en").value=t.en;$("ex").value=t.ex;$("sz").value=t.sz;
+  $("sl").value=t.sl??"";$("fe").value=t.fe;$("su").value=t.su;$("mo").value=t.mo;$("pl").value=t.pl;$("no").value=t.no;
+  $("sub").textContent="Update trade";$("cx").hidden=false;$("ftitle").textContent="EDITING TRADE";
+  $("f").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function del(id){ if(confirm("Delete this trade?")){const d=T.find(x=>x.id===id);if(d&&d.img)imgDel(d.img);T=T.filter(x=>x.id!==id);save();render()} }
+$("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;b.dataset.e?edit(b.dataset.e):b.dataset.d&&del(b.dataset.d)};
+$("fs").onchange=$("fr").onchange=()=>renderList();
+
+function stats(){
+  const rows=T.map(t=>({...t,...calc(t)}));
+  const n=rows.length,wins=rows.filter(r=>r.net>0),loss=rows.filter(r=>r.net<0);
+  const tot=rows.reduce((a,r)=>a+r.net,0);
+  const gw=wins.reduce((a,r)=>a+r.net,0),gl=Math.abs(loss.reduce((a,r)=>a+r.net,0));
+  const rs=rows.filter(r=>r.r!==null);
+  const avgR=rs.length?rs.reduce((a,r)=>a+r.r,0)/rs.length:null;
+  const S=[["Net P&L",(tot>=0?"+":"")+fmt(tot),tot>=0?"up":"dn"],["Trades",n,""],
+    ["Win rate",n?fmt(wins.length/n*100,0)+"%":"–",""],
+    ["Profit factor",gl?fmt(gw/gl):(gw?"∞":"–"),""],
+    ["Avg win",wins.length?fmt(gw/wins.length):"–","up"],["Avg loss",loss.length?fmt(-gl/loss.length):"–","dn"],
+    ["Avg R",avgR===null?"–":fmt(avgR)+"R",""]];
+  $("stats").innerHTML=S.map(s=>`<div class="stat"><small>${s[0]}</small><b class="mono ${s[2]}">${s[1]}</b></div>`).join("");
+}
+function chart(){
+  const rows=[...T].sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+  if(rows.length<2){$("chart").innerHTML='<div class="empty">Log at least two trades to see your equity curve.</div>';return}
+  let c=0;const pts=[0,...rows.map(t=>c+=calc(t).net)];
+  const W=600,H=160,p=8,mn=Math.min(...pts),mx=Math.max(...pts),rg=(mx-mn)||1;
+  const X=i=>p+i*(W-2*p)/(pts.length-1),Y=v=>H-p-(v-mn)/rg*(H-2*p);
+  const line=pts.map((v,i)=>X(i)+","+Y(v)).join(" "),up=pts[pts.length-1]>=0,col=up?"var(--up)":"var(--dn)";
+  $("chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block"><line x1="${p}" x2="${W-p}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-dasharray="4"/>
+  <polygon points="${X(0)},${Y(0)} ${line} ${X(pts.length-1)},${Y(0)}" fill="${col}" opacity=".12"/>
+  <polyline points="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+}
+function renderList(){setTimeout(hydrate,0);
+  const fs=$("fs"),cur=fs.value,setups=[...new Set(T.map(t=>t.su).filter(Boolean))].sort();
+  fs.innerHTML='<option value="">All setups</option>'+setups.map(s=>`<option ${s===cur?"selected":""}>${esc(s)}</option>`).join("");
+  let rows=T.map(t=>({...t,...calc(t)})).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  if(fs.value)rows=rows.filter(r=>r.su===fs.value);
+  const f=$("fr").value;if(f==="w")rows=rows.filter(r=>r.net>0);if(f==="l")rows=rows.filter(r=>r.net<0);
+  if(!rows.length){$("list").innerHTML='<div class="empty">'+(T.length?"No trades match these filters.":"No trades yet. Log your first one above.")+"</div>";return}
+  $("list").innerHTML="<table><thead><tr><th>Date</th><th>Trade</th><th>In → Out</th><th>Net P&amp;L</th><th>R</th><th>Context</th><th></th></tr></thead><tbody>"+
+  rows.map(r=>`<tr><td class="mono">${esc(r.date)}</td>
+  <td><b>${esc(r.sym)}</b> <span class="${r.side===1?"up":"dn"}">${r.side===1?"LONG":"SHORT"}</span><div class="sub">× ${esc(r.sz)}</div></td>
+  <td class="mono">${esc(r.en)} → ${esc(r.ex)}</td>
+  <td class="mono ${r.net>=0?"up":"dn"}"><b>${r.net>=0?"+":""}${fmt(r.net)}</b></td>
+  <td class="mono">${r.r===null?"–":fmt(r.r)+"R"}</td>
+  <td>${r.su?`<span class="tag">${esc(r.su)}</span> `:""}<span class="tag">${esc(r.mo)}</span> <span class="tag">plan: ${esc(r.pl)}</span>${r.no?`<div class="note">${esc(r.no)}</div>`:""}${r.img?`<a data-img="${r.img}" target="_blank"><img class="shot" data-img="${r.img}" alt="Trade screenshot"></a>`:""}</td>
+  <td style="white-space:nowrap"><button class="ghost sm" data-e="${r.id}">Edit</button> <button class="ghost sm" data-d="${r.id}">✕</button></td></tr>`).join("")+"</tbody></table>";
+}
+const IDB=()=>new Promise((res,rej)=>{const r=indexedDB.open("samu-journal",1);r.onupgradeneeded=()=>r.result.createObjectStore("img");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function imgPut(k,b){const d=await IDB();return new Promise((res,rej)=>{const x=d.transaction("img","readwrite");x.objectStore("img").put(b,k);x.oncomplete=res;x.onerror=()=>rej(x.error)})}
+async function imgGet(k){try{const d=await IDB();return await new Promise(res=>{const q=d.transaction("img").objectStore("img").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}}
+async function imgDel(k){try{const d=await IDB();d.transaction("img","readwrite").objectStore("img").delete(k)}catch(e){}}
+async function hydrate(){for(const im of document.querySelectorAll("img[data-img]")){const b=await imgGet(im.dataset.img);if(b){const u=URL.createObjectURL(b);im.src=u;im.parentElement.href=u}else im.parentElement.remove()}}
+let cm=new Date();cm.setDate(1);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;cm=new Date(cm.getFullYear(),cm.getMonth()+ +b.dataset.m,1);cal()});
+function cal(){
+  const y=cm.getFullYear(),m=cm.getMonth(),pre=y+"-"+String(m+1).padStart(2,"0")+"-";
+  const by={},cnt={};T.forEach(t=>{by[t.date]=(by[t.date]||0)+calc(t).net;cnt[t.date]=(cnt[t.date]||0)+1});
+  const first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate();
+  let mx=1,tot=0;for(let d=1;d<=dim;d++){const v=by[pre+String(d).padStart(2,"0")];if(v!==undefined){mx=Math.max(mx,Math.abs(v));tot+=v}}
+  $("ctitle").innerHTML=esc(cm.toLocaleString(undefined,{month:"long",year:"numeric"}))+` · <span class="mono ${tot>=0?"up":"dn"}">${tot>=0?"+":""}${fmt(tot)}</span>`;
+  let h=["S","M","T","W","T","F","S"].map(x=>`<div class="wd">${x}</div>`).join("")+'<div class="blank"></div>'.repeat(first);
+  for(let d=1;d<=dim;d++){const k=pre+String(d).padStart(2,"0"),v=by[k];
+    const st=v===undefined?"":`background:color-mix(in srgb,var(${v>=0?"--up":"--dn"}) ${Math.round(18+Math.abs(v)/mx*55)}%,transparent)`;
+    h+=`<div style="${st}"><small>${d}</small>${v===undefined?"":`<b class="mono">${v>=0?"+":""}${fmt(v,0)}</b>`}</div>`}
+  $("cal").innerHTML=h;
+}
+function grp(key,title){
+  const g={};T.forEach(t=>{const k=t[key]||"(none)",c=calc(t);const o=g[k]=g[k]||{n:0,w:0,net:0,r:[]};o.n++;if(c.net>0)o.w++;o.net+=c.net;if(c.r!==null)o.r.push(c.r)});
+  const rows=Object.entries(g).sort((a,b)=>b[1].net-a[1].net);
+  return `<div class="card"><div class="sub" style="margin-bottom:6px">${title}</div>`+(rows.length?`<table><thead><tr><th></th><th>#</th><th>Win</th><th>Net</th><th>Avg R</th></tr></thead><tbody>`+rows.map(([k,o])=>`<tr><td>${esc(k)}</td><td class="mono">${o.n}</td><td class="mono">${fmt(o.w/o.n*100,0)}%</td><td class="mono ${o.net>=0?"up":"dn"}">${o.net>=0?"+":""}${fmt(o.net)}</td><td class="mono">${o.r.length?fmt(o.r.reduce((a,b)=>a+b,0)/o.r.length):"–"}</td></tr>`).join("")+"</tbody></table>":'<div class="empty">No data yet.</div>')+"</div>";
+}
+function groups(){$("grps").innerHTML=grp("su","BY SETUP")+grp("mo","BY MOOD")+grp("pl","FOLLOWED PLAN?")}
+function render(){stats();chart();cal();groups();renderList()}
+
+$("exp").onclick=async()=>{
+  const h="date,symbol,side,entry,exit,size,stop,fees,net_pnl,r_multiple,setup,mood,followed_plan,notes";
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const csv=[h,...T.map(t=>{const c=calc(t);return [t.date,t.sym,t.side===1?"long":"short",t.en,t.ex,t.sz,t.sl??"",t.fe,c.net.toFixed(2),c.r===null?"":c.r.toFixed(2),q(t.su),t.mo,t.pl,q(t.no)].join(",")})].join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="samu-journal-trades.csv";document.body.appendChild(a);a.click();a.remove();
+};
+
+// ---- Excel / CSV integration (no external libraries) ----
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const [n,s] of files){const nb=enc.encode(n),d=enc.encode(s),c=crc32(d);
+    const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(12,0x21,true);lh.setUint32(14,c,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(lh.buffer),nb,d);
+    const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(14,0x21,true);ch.setUint32(16,c,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nb.length,true);ch.setUint32(42,off,true);
+    cen.push(new Uint8Array(ch.buffer),nb);off+=30+nb.length+d.length}
+  const cl=cen.reduce((a,x)=>a+x.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function xlsxBlob(rows){
+  const X=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  const cn=i=>{let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+  const sd=rows.map((r,ri)=>`<row r="${ri+1}">`+r.map((v,ci)=>{const ref=cn(ci)+(ri+1);
+    return typeof v==="number"&&isFinite(v)?`<c r="${ref}"><v>${v}</v></c>`:(v===""||v==null?"":`<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`)}).join("")+"</row>").join("");
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',N='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',R="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  return zipStore([
+    ["[Content_Types].xml",H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+    ["_rels/.rels",H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml",H+`<workbook ${N} xmlns:r="${R}"><sheets><sheet name="Trades" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels",H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`],
+    ["xl/worksheets/sheet1.xml",H+`<worksheet ${N}><cols><col min="1" max="14" width="14" customWidth="1"/></cols><sheetData>${sd}</sheetData></worksheet>`]]);
+}
+async function readZip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf),dec=new TextDecoder(),out={};
+  let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+  for(let i=0;i<n;i++){const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=dec.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+el+cl;
+    if(!/^xl\/(sharedStrings|worksheets\/sheet\d+)\.xml$/.test(name))continue;
+    const ls=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);let d=u8.subarray(ls,ls+cs);
+    if(m===8)d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    out[name]=dec.decode(d)}
+  return out;
+}
+function sheetRows(files){
+  const P=x=>new DOMParser().parseFromString(x,"application/xml");
+  const ss=files["xl/sharedStrings.xml"]?[...P(files["xl/sharedStrings.xml"]).getElementsByTagName("si")].map(si=>[...si.getElementsByTagName("t")].map(t=>t.textContent).join("")):[];
+  const nm=Object.keys(files).filter(k=>k.includes("worksheets")).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))[0];if(!nm)throw 0;
+  const rows=[];
+  for(const r of P(files[nm]).getElementsByTagName("row")){const row=[];
+    for(const c of r.getElementsByTagName("c")){let ci=0;for(const ch of(c.getAttribute("r")||"").replace(/\d/g,""))ci=ci*26+ch.charCodeAt(0)-64;ci--;
+      const t=c.getAttribute("t"),v=c.getElementsByTagName("v")[0];let val="";
+      if(t==="s"&&v)val=ss[+v.textContent]??"";else if(t==="inlineStr")val=[...c.getElementsByTagName("t")].map(x=>x.textContent).join("");else if(v)val=(t==="str"||t==="b"||t==="e")?v.textContent:+v.textContent;
+      if(ci>=0)row[ci]=val}
+    rows.push(row)}
+  return rows;
+}
+function csvRows(t){const r=[];let row=[],f="",q=false;t=t.replace(/^\uFEFF/,"");
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c==","){row.push(f);f=""}
+    else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(f);r.push(row);row=[];f=""}else f+=c}
+  if(f!==""||row.length){row.push(f);r.push(row)}return r}
+function normDate(v){
+  const today=new Date().toISOString().slice(0,10);
+  if(typeof v==="number"&&v>20000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);
+  const s=String(v||"").trim();let m;
+  if((m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/)))return`${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+  if((m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/)))return`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  return today}
+function toTrades(rows){
+  const H=(rows[0]||[]).map(h=>String(h??"").toLowerCase().replace(/[^a-z]/g,""));
+  const ix=(...k)=>H.findIndex(h=>k.includes(h));
+  const c={date:ix("date","day"),sym:ix("symbol","pair","ticker","instrument","asset"),side:ix("side","direction","type"),en:ix("entry","entryprice","open","openprice"),ex:ix("exit","exitprice","close","closeprice"),sz:ix("size","units","qty","quantity","lots","volume"),sl:ix("stop","stoploss","sl"),fe:ix("fees","fee","commission"),su:ix("setup","strategy"),mo:ix("mood","emotion"),pl:ix("followedplan","plan"),no:ix("notes","note","comments")};
+  if(c.sym<0||c.en<0||c.ex<0)return null;
+  const num=v=>typeof v==="number"?v:parseFloat(String(v??"").replace(/,/g,""));
+  const g=(r,k)=>c[k]<0?"":r[c[k]];
+  const out=[];
+  rows.slice(1).forEach((r,i)=>{
+    const en=num(g(r,"en")),ex=num(g(r,"ex")),sym=String(g(r,"sym")||"").trim().toUpperCase();
+    if(!sym||isNaN(en)||isNaN(ex))return;
+    const sz=num(g(r,"sz")),sl=num(g(r,"sl")),fe=num(g(r,"fe")),pl=String(g(r,"pl")||"");
+    out.push({id:Date.now().toString(36)+i.toString(36),date:normDate(g(r,"date")),sym,side:/^(s|sell|short)/i.test(String(g(r,"side")))?-1:1,en,ex,sz:isNaN(sz)?1:sz,sl:isNaN(sl)?null:sl,fe:isNaN(fe)?0:fe,
+      su:String(g(r,"su")||"").trim(),mo:String(g(r,"mo")||"").trim()||"Calm",pl:/^p/i.test(pl)?"Partly":/^n/i.test(pl)?"No":"Yes",no:String(g(r,"no")||"").trim(),img:null})});
+  return out}
+const dl=(blob,name)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()};
+$("expx").onclick=()=>dl(xlsxBlob([["Date","Symbol","Side","Entry","Exit","Size","Stop","Fees","Net P&L","R","Setup","Mood","Followed plan","Notes"],
+  ...T.map(t=>{const c=calc(t);return[t.date,t.sym,t.side===1?"Long":"Short",t.en,t.ex,t.sz,t.sl??"",t.fe,+c.net.toFixed(2),c.r===null?"":+c.r.toFixed(2),t.su,t.mo,t.pl,t.no]})]),"samu-journal-trades.xlsx");
+$("imp").onclick=()=>$("impf").click();
+$("impf").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    const rows=/\.xlsx$/i.test(f.name)?sheetRows(await readZip(await f.arrayBuffer())):csvRows(await f.text());
+    const nt=toTrades(rows);
+    if(!nt)return alert("Couldn’t find the columns. The first row needs at least Symbol, Entry and Exit headings.");
+    const key=t=>[t.date,t.sym,t.en,t.ex,t.sz].join("|"),have=new Set(T.map(key)),add=nt.filter(t=>!have.has(key(t)));
+    T=[...T,...add];save();render();
+    alert(`Imported ${add.length} trade(s)`+(nt.length>add.length?`, skipped ${nt.length-add.length} duplicate(s).`:"."));
+  }catch(err){alert("Couldn’t read that file. Use an .xlsx or .csv file with a heading row.")}
+};
+
+// Boot: render at once, then upgrade to private synced storage if available.
+try{T=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){T=[]}
+render();$("where").textContent="Saved on this device";
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script></body></html>
