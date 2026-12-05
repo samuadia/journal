@@ -48,17 +48,31 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal div{border-radius:8px;min-height:46px;padding:3px 5px;font-size:11px;background:var(--inp);border:1px solid var(--line)}.cal .wd{min-height:0;background:none;border:0;color:var(--mute);text-align:center;padding:0}.cal .blank{background:none;border:0}.cal b{display:block;font-size:11px;margin-top:2px}.cal small{color:var(--mute)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.grid2 .card{margin:0}.mini table{min-width:0}.shot{display:block;margin-top:6px;max-width:150px;max-height:90px;border-radius:8px;border:1px solid var(--line)}
 .sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;padding:0}.sw.on{border-color:var(--ink)}.seg button.on.t{background:var(--acc);color:#fff}
-</style></head><body><div class="wrap">
+.view #fcard,.view .edt,.view th:last-child{display:none!important}
+.app{display:grid;grid-template-columns:190px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;align-self:start}
+.brand{font-weight:800;font-size:22px;letter-spacing:.06em;color:var(--acc);padding:4px 10px 18px}
+.nav button{display:block;width:100%;text-align:left;background:transparent;color:var(--mute);border-radius:10px;padding:10px 12px;margin-bottom:4px;font-weight:600}
+.nav button.on{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--ink)}
+.wrap{max-width:1100px;width:100%}header h1{display:none}
+.dgrid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}.dgrid .card{margin:0}
+.sc{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar{display:flex;height:7px;border-radius:99px;overflow:hidden;margin-top:8px;width:100%}.bar i{display:block}
+.stat.col{display:block}
+body[data-t=dash] [data-tab=log],body[data-t=dash] [data-tab=add],body[data-t=log] [data-tab=dash],body[data-t=log] [data-tab=add],body[data-t=add] [data-tab=dash],body[data-t=add] [data-tab=log]{display:none!important}
+@media(max-width:800px){.app{grid-template-columns:1fr}.side{position:static;height:auto;display:flex;gap:8px;align-items:center;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.brand{padding:0 8px}.nav{display:flex;gap:4px}.nav button{white-space:nowrap;margin:0;width:auto}.dgrid{grid-template-columns:1fr}}
+</style></head><body><div class="app"><aside class="side"><div class="brand">SAMU</div><nav class="nav"><button data-nav="dash">Dashboard</button><button data-nav="log">Trade log</button><button data-nav="add" class="edt">New trade</button></nav></aside><div class="wrap">
 <header><div><h1><span>SAMU</span></h1><div class="sub" id="where">Loading…</div></div>
-<div class="row"><button class="ghost sm" id="imp">Import Excel/CSV</button><button class="ghost sm" id="expx">Export Excel</button><button class="ghost sm" id="exp">Export CSV</button><button class="ghost sm" id="sty">Style</button><input type="file" id="impf" accept=".xlsx,.csv,text/csv" hidden></div></header>
+<div class="row"><button class="ghost sm" id="vw">View only</button><button class="ghost sm edt" id="imp">Import Excel/CSV</button><button class="ghost sm" id="expx">Export Excel</button><button class="ghost sm" id="exp">Export CSV</button><button class="ghost sm" id="sty">Style</button><input type="file" id="impf" accept=".xlsx,.csv,text/csv" hidden></div></header>
 <div class="card" id="stp" hidden><div class="sub" style="margin-bottom:8px">THEME</div><div class="seg" style="max-width:300px;margin-bottom:12px"><button type="button" class="t" data-th="auto">Auto</button><button type="button" class="t" data-th="light">Light</button><button type="button" class="t" data-th="dark">Dark</button></div><div class="sub" style="margin-bottom:8px">ACCENT COLOR</div><div class="row" id="sws"></div></div>
 
-<div class="stats" id="stats"></div>
-<div class="card"><div class="sub" style="margin-bottom:6px">EQUITY CURVE (cumulative net P&amp;L)</div><div id="chart"></div></div>
+<div class="row" data-tab="dash" style="justify-content:flex-end;margin-bottom:10px"><div class="seg" style="width:240px"><button type="button" class="t on" data-vm="$">Dollars</button><button type="button" class="t" data-vm="R">R-multiple</button></div></div>
+<div class="stats" id="stats" data-tab="dash"></div>
+<div class="dgrid" data-tab="dash"><div class="card"><div class="sub" style="margin-bottom:6px">CUMULATIVE P&amp;L</div><div id="chart"></div></div><div class="card"><div class="sub" style="margin-bottom:6px">SAMU SCORE</div><div id="score"></div></div></div>
 
-<div class="card"><div class="row" style="margin-bottom:8px"><div class="sub" style="flex:1">DAILY P&amp;L CALENDAR</div><button class="ghost sm" data-m="-1">‹</button><span class="sub" id="ctitle"></span><button class="ghost sm" data-m="1">›</button></div><div class="cal" id="cal"></div></div>
-<div class="grid2 mini" id="grps" style="margin-bottom:14px"></div>
-<div class="card"><div class="sub" id="ftitle" style="margin-bottom:8px">LOG A TRADE</div>
+<div class="card" data-tab="dash"><div class="row" style="margin-bottom:8px"><div class="sub" style="flex:1">DAILY P&amp;L CALENDAR</div><button class="ghost sm" data-m="-1">‹</button><span class="sub" id="ctitle"></span><button class="ghost sm" data-m="1">›</button></div><div class="cal" id="cal"></div></div>
+<div class="grid2 mini" id="grps" data-tab="log" style="margin-bottom:14px"></div>
+<div class="card" id="fcard" data-tab="add"><div class="sub" id="ftitle" style="margin-bottom:8px">LOG A TRADE</div>
 <form id="f">
 <label>Date<input type="date" id="date" required></label>
 <label>Symbol<input id="sym" placeholder="EURUSD, AAPL…" required></label>
@@ -76,11 +90,11 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 <div class="full row"><button type="submit" id="sub">Save trade</button><button type="button" class="ghost" id="cx" hidden>Cancel edit</button></div>
 </form></div>
 
-<div class="card"><div class="row" style="margin-bottom:8px"><div class="sub" style="flex:1">TRADES</div>
+<div class="card" data-tab="log"><div class="row" style="margin-bottom:8px"><div class="sub" style="flex:1">TRADES</div>
 <select id="fs" style="width:auto"><option value="">All setups</option></select>
 <select id="fr" style="width:auto"><option value="">All results</option><option value="w">Winners</option><option value="l">Losers</option></select></div>
 <div class="tw" id="list"></div></div>
-</div>
+</div></div>
 <script>
 let T=[],side=1,editId=null,ref=null;
 const $=id=>document.getElementById(id);
@@ -104,7 +118,7 @@ $("f").onsubmit=async e=>{
   const file=$("shot").files[0];
   if(file){try{await imgPut(t.id,file);t.img=t.id}catch(err){alert("Couldn’t save the screenshot.")}}
   T=editId?T.map(x=>x.id===editId?t:x):[...T,t];
-  save();resetForm();render();
+  save();resetForm();render();setTab("log");
 };
 function resetForm(){editId=null;$("f").reset();$("date").value=new Date().toISOString().slice(0,10);$("sz").value=1;$("fe").value=0;setSide(1);
   $("sub").textContent="Save trade";$("cx").hidden=true;$("ftitle").textContent="LOG A TRADE"}
@@ -115,36 +129,59 @@ function edit(id){
   $("date").value=t.date;$("sym").value=t.sym;setSide(t.side);$("en").value=t.en;$("ex").value=t.ex;$("sz").value=t.sz;
   $("sl").value=t.sl??"";$("fe").value=t.fe;$("su").value=t.su;$("mo").value=t.mo;$("pl").value=t.pl;$("no").value=t.no;
   $("sub").textContent="Update trade";$("cx").hidden=false;$("ftitle").textContent="EDITING TRADE";
-  $("f").scrollIntoView({behavior:"smooth",block:"center"});
+  setTab("add");$("f").scrollIntoView({behavior:"smooth",block:"center"});
 }
 function del(id){ if(confirm("Delete this trade?")){const d=T.find(x=>x.id===id);if(d&&d.img)imgDel(d.img);T=T.filter(x=>x.id!==id);save();render()} }
 $("list").onclick=e=>{const b=e.target.closest("button");if(!b)return;b.dataset.e?edit(b.dataset.e):b.dataset.d&&del(b.dataset.d)};
 $("fs").onchange=$("fr").onchange=()=>renderList();
 
+let VM="$";
+const val=t=>VM==="R"?(calc(t).r||0):calc(t).net;
+const cap=(v,m)=>!isFinite(v)?(v>0?100:0):Math.max(0,Math.min(v/m,1))*100;
+function met(){
+  const rows=T.map(t=>({...t,...calc(t)})).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+  const w=rows.filter(r=>r.net>0),l=rows.filter(r=>r.net<0),n=rows.length;
+  const gw=w.reduce((a,r)=>a+r.net,0),gl=Math.abs(l.reduce((a,r)=>a+r.net,0)),tot=rows.reduce((a,r)=>a+r.net,0);
+  const days={};rows.forEach(r=>days[r.date]=(days[r.date]||0)+r.net);const dv=Object.values(days);
+  let c=0,pk=0,dd=0;rows.forEach(r=>{c+=r.net;pk=Math.max(pk,c);dd=Math.max(dd,pk-c)});
+  const aw=w.length?gw/w.length:0,al=l.length?gl/l.length:0;
+  const m={n,tot,totR:rows.reduce((a,r)=>a+(r.r||0),0),winPct:n?w.length/n*100:0,pf:gl?gw/gl:(gw?Infinity:0),dayPct:dv.length?dv.filter(v=>v>0).length/dv.length*100:0,aw,al,wl:al?aw/al:(aw?Infinity:0),dd,rf:dd?tot/dd:(tot>0?Infinity:0),rs:rows.filter(r=>r.r!==null)};
+  m.comp=n?[m.winPct,cap(m.pf,3),cap(m.wl,3),cap(m.rf,5),gw?100*(1-Math.min(dd/gw,1)):0,m.dayPct]:[0,0,0,0,0,0];
+  return m}
+const ring=(p,col)=>`<svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="18" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="23" cy="23" r="18" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(113.1*Math.max(0,Math.min(p,100))/100).toFixed(1)} 113.1" transform="rotate(-90 23 23)"/></svg>`;
 function stats(){
-  const rows=T.map(t=>({...t,...calc(t)}));
-  const n=rows.length,wins=rows.filter(r=>r.net>0),loss=rows.filter(r=>r.net<0);
-  const tot=rows.reduce((a,r)=>a+r.net,0);
-  const gw=wins.reduce((a,r)=>a+r.net,0),gl=Math.abs(loss.reduce((a,r)=>a+r.net,0));
-  const rs=rows.filter(r=>r.r!==null);
-  const avgR=rs.length?rs.reduce((a,r)=>a+r.r,0)/rs.length:null;
-  const S=[["Net P&L",(tot>=0?"+":"")+fmt(tot),tot>=0?"up":"dn"],["Trades",n,""],
-    ["Win rate",n?fmt(wins.length/n*100,0)+"%":"–",""],
-    ["Profit factor",gl?fmt(gw/gl):(gw?"∞":"–"),""],
-    ["Avg win",wins.length?fmt(gw/wins.length):"–","up"],["Avg loss",loss.length?fmt(-gl/loss.length):"–","dn"],
-    ["Avg R",avgR===null?"–":fmt(avgR)+"R",""]];
-  $("stats").innerHTML=S.map(s=>`<div class="stat"><small>${s[0]}</small><b class="mono ${s[2]}">${s[1]}</b></div>`).join("");
+  const m=met(),R=VM==="R",net=R?m.totR:m.tot;
+  const card=(lab,v,cls,x,col)=>`<div class="stat ${col?"col":"sc"}"><div><small>${lab}</small><b class="mono ${cls}">${v}</b></div>${x||""}</div>`;
+  const tw=m.aw+m.al||1;
+  $("stats").innerHTML=card("Net P&L"+(R?" (R)":""),(net>=0?"+":"")+fmt(net)+(R?"R":""),net>=0?"up":"dn",`<small>${m.n} trade${m.n===1?"":"s"}</small>`)
+   +card("Trade win %",fmt(m.winPct,1)+"%","",ring(m.winPct,"var(--up)"))
+   +card("Profit factor",isFinite(m.pf)?fmt(m.pf):(m.pf?"∞":"–"),"",ring(cap(m.pf,3),"var(--acc)"))
+   +card("Day win %",fmt(m.dayPct,1)+"%","",ring(m.dayPct,"var(--up)"))
+   +card("Avg win / loss",isFinite(m.wl)?fmt(m.wl):(m.wl?"∞":"–"),"",`<div class="bar"><i style="width:${m.aw/tw*100}%;background:var(--up)"></i><i style="width:${m.al/tw*100}%;background:var(--dn)"></i></div>`,1);
+  // SAMU Score radar
+  const L=["Win %","Profit factor","Avg win/loss","Recovery","Drawdown","Consistency"],S=250,c=S/2,Rd=78;
+  const pt=(r,i)=>[c+r*Math.cos((-90+60*i)*Math.PI/180),c+r*Math.sin((-90+60*i)*Math.PI/180)];
+  const poly=f=>L.map((_,i)=>pt(Rd*f(i),i).map(x=>x.toFixed(1)).join(",")).join(" ");
+  const score=Math.round(m.comp.reduce((a,b)=>a+b,0)/6);
+  $("score").innerHTML=`<div class="row" style="justify-content:center"><b class="mono" style="font-size:30px">${score}</b><span class="sub">/ 100</span></div><svg viewBox="0 0 ${S} ${S}" width="100%" style="display:block;max-width:300px;margin:0 auto">`
+   +[.25,.5,.75,1].map(f=>`<polygon points="${poly(()=>f)}" fill="none" stroke="var(--line)"/>`).join("")
+   +L.map((_,i)=>{const p=pt(Rd,i);return`<line x1="${c}" y1="${c}" x2="${p[0]}" y2="${p[1]}" stroke="var(--line)"/>`}).join("")
+   +`<polygon points="${poly(i=>m.comp[i]/100)}" fill="var(--acc)" fill-opacity=".28" stroke="var(--acc)" stroke-width="2"/>`
+   +L.map((t,i)=>{const p=pt(Rd+20,i);return`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" dominant-baseline="middle" font-size="10" fill="var(--mute)">${t}</text>`}).join("")+"</svg>";
 }
 function chart(){
   const rows=[...T].sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
   if(rows.length<2){$("chart").innerHTML='<div class="empty">Log at least two trades to see your equity curve.</div>';return}
-  let c=0;const pts=[0,...rows.map(t=>c+=calc(t).net)];
-  const W=600,H=160,p=8,mn=Math.min(...pts),mx=Math.max(...pts),rg=(mx-mn)||1;
-  const X=i=>p+i*(W-2*p)/(pts.length-1),Y=v=>H-p-(v-mn)/rg*(H-2*p);
-  const line=pts.map((v,i)=>X(i)+","+Y(v)).join(" "),up=pts[pts.length-1]>=0,col=up?"var(--up)":"var(--dn)";
-  $("chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block"><line x1="${p}" x2="${W-p}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-dasharray="4"/>
-  <polygon points="${X(0)},${Y(0)} ${line} ${X(pts.length-1)},${Y(0)}" fill="${col}" opacity=".12"/>
-  <polyline points="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+  let c=0;const pts=[0,...rows.map(t=>c+=val(t))];
+  const W=600,H=220,pl=54,p=12,mn=Math.min(0,...pts),mx=Math.max(0,...pts),rg=(mx-mn)||1;
+  const X=i=>pl+i*(W-pl-p)/(pts.length-1),Y=v=>H-24-(v-mn)/rg*(H-24-p);
+  const line=pts.map((v,i)=>X(i).toFixed(1)+","+Y(v).toFixed(1)).join(" "),col=pts[pts.length-1]>=0?"var(--up)":"var(--dn)";
+  const lab=(v)=>`<text x="${pl-6}" y="${Y(v)+3}" text-anchor="end" font-size="10" fill="var(--mute)">${fmt(v,VM==="R"?1:0)}</text>`;
+  $("chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">
+  ${[mn,0,mx].filter((v,i,a)=>a.indexOf(v)===i).map(v=>`<line x1="${pl}" x2="${W-p}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v===0?'stroke-dasharray="4"':""}/>`+lab(v)).join("")}
+  <polygon points="${X(0)},${Y(0)} ${line} ${X(pts.length-1)},${Y(0)}" fill="${col}" opacity=".13"/>
+  <polyline points="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="${pl}" y="${H-6}" font-size="10" fill="var(--mute)">${esc(rows[0].date)}</text><text x="${W-p}" y="${H-6}" text-anchor="end" font-size="10" fill="var(--mute)">${esc(rows[rows.length-1].date)}</text></svg>`;
 }
 function renderList(){setTimeout(hydrate,0);
   const fs=$("fs"),cur=fs.value,setups=[...new Set(T.map(t=>t.su).filter(Boolean))].sort();
@@ -160,7 +197,7 @@ function renderList(){setTimeout(hydrate,0);
   <td class="mono ${r.net>=0?"up":"dn"}"><b>${r.net>=0?"+":""}${fmt(r.net)}</b></td>
   <td class="mono">${r.r===null?"–":fmt(r.r)+"R"}</td>
   <td>${r.su?`<span class="tag">${esc(r.su)}</span> `:""}<span class="tag">${esc(r.mo)}</span> <span class="tag">plan: ${esc(r.pl)}</span>${r.no?`<div class="note">${esc(r.no)}</div>`:""}${r.img?`<a data-img="${r.img}" target="_blank"><img class="shot" data-img="${r.img}" alt="Trade screenshot"></a>`:""}</td>
-  <td style="white-space:nowrap"><button class="ghost sm" data-e="${r.id}">Edit</button> <button class="ghost sm" data-d="${r.id}">✕</button></td></tr>`).join("")+"</tbody></table>";
+  <td class="edt" style="white-space:nowrap"><button class="ghost sm" data-e="${r.id}">Edit</button> <button class="ghost sm" data-d="${r.id}">✕</button></td></tr>`).join("")+"</tbody></table>";
 }
 const IDB=()=>new Promise((res,rej)=>{const r=indexedDB.open("samu-journal",1);r.onupgradeneeded=()=>r.result.createObjectStore("img");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 async function imgPut(k,b){const d=await IDB();return new Promise((res,rej)=>{const x=d.transaction("img","readwrite");x.objectStore("img").put(b,k);x.oncomplete=res;x.onerror=()=>rej(x.error)})}
@@ -171,14 +208,14 @@ let cm=new Date();cm.setDate(1);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;cm=new Date(cm.getFullYear(),cm.getMonth()+ +b.dataset.m,1);cal()});
 function cal(){
   const y=cm.getFullYear(),m=cm.getMonth(),pre=y+"-"+String(m+1).padStart(2,"0")+"-";
-  const by={},cnt={};T.forEach(t=>{by[t.date]=(by[t.date]||0)+calc(t).net;cnt[t.date]=(cnt[t.date]||0)+1});
+  const by={},cnt={};T.forEach(t=>{by[t.date]=(by[t.date]||0)+val(t);cnt[t.date]=(cnt[t.date]||0)+1});
   const first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate();
   let mx=1,tot=0;for(let d=1;d<=dim;d++){const v=by[pre+String(d).padStart(2,"0")];if(v!==undefined){mx=Math.max(mx,Math.abs(v));tot+=v}}
   $("ctitle").innerHTML=esc(cm.toLocaleString(undefined,{month:"long",year:"numeric"}))+` · <span class="mono ${tot>=0?"up":"dn"}">${tot>=0?"+":""}${fmt(tot)}</span>`;
   let h=["S","M","T","W","T","F","S"].map(x=>`<div class="wd">${x}</div>`).join("")+'<div class="blank"></div>'.repeat(first);
   for(let d=1;d<=dim;d++){const k=pre+String(d).padStart(2,"0"),v=by[k];
     const st=v===undefined?"":`background:color-mix(in srgb,var(${v>=0?"--up":"--dn"}) ${Math.round(18+Math.abs(v)/mx*55)}%,transparent)`;
-    h+=`<div style="${st}"><small>${d}</small>${v===undefined?"":`<b class="mono">${v>=0?"+":""}${fmt(v,0)}</b>`}</div>`}
+    h+=`<div style="${st}"><small>${d}</small>${v===undefined?"":`<b class="mono">${v>=0?"+":""}${fmt(v,VM==="R"?1:0)}</b>`}</div>`}
   $("cal").innerHTML=h;
 }
 function grp(key,title){
@@ -311,6 +348,13 @@ $("sty").onclick=()=>{$("stp").hidden=!$("stp").hidden};
 $("stp").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.th)ST.theme=b.dataset.th;if(b.dataset.ac)ST.acc=b.dataset.ac;applyStyle()};
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyStyle);
 applyStyle();
+let VW=false;try{VW=localStorage.getItem("samu-view")==="1"}catch(e){}
+function applyView(){document.documentElement.classList.toggle("view",VW);$("vw").textContent=VW?"Edit mode":"View only";try{localStorage.setItem("samu-view",VW?"1":"0")}catch(e){}}
+$("vw").onclick=()=>{VW=!VW;if(VW){resetForm();setTab("dash")}applyView()};
+applyView();
+function setTab(t){document.body.dataset.t=t;document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on",b.dataset.nav===t))}
+document.addEventListener("click",e=>{const n=e.target.closest("[data-nav]");if(n)setTab(n.dataset.nav);const v=e.target.closest("[data-vm]");if(v){VM=v.dataset.vm;document.querySelectorAll("[data-vm]").forEach(b=>b.classList.toggle("on",b===v));render()}});
+setTab("dash");
 // Boot: render at once, then upgrade to private synced storage if available.
 try{T=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){T=[]}
 render();$("where").textContent="Saved on this device";
